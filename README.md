@@ -5,6 +5,17 @@
 // TODO(user): An in-depth paragraph about your project and overview of use
 
 ## Getting Started
+
+Use Go 1.26.12 or a newer supported, security-patched Go toolchain to build locally. The Dockerfile pins the Go 1.26.12 release.
+
+To check Go module and package security before building:
+
+```sh
+go install golang.org/x/vuln/cmd/govulncheck@latest
+govulncheck -test -scan=package ./...
+govulncheck -test ./...
+```
+
 You’ll need a Kubernetes cluster to run against. You can use [KIND](https://sigs.k8s.io/kind) to get a local cluster for testing, or run against a remote cluster.
 **Note:** Your controller will automatically use the current context in your kubeconfig file (i.e. whatever cluster `kubectl cluster-info` shows).
 

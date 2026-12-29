@@ -10,9 +10,13 @@ RUN ["apt-get", "install", "-y", "curl"]
 
 WORKDIR /workspace
 
-RUN ["wget", "https://dl.google.com/go/go1.20.linux-amd64.tar.gz"]
-RUN ["tar", "-C", "/usr/local", "-xzf", "go1.20.linux-amd64.tar.gz"]
-ENV PATH=$PATH:/usr/local/go/bin
+# Keep the build toolchain on the security-patched Go version in go.mod.
+RUN wget -O go.tar.gz https://dl.google.com/go/go1.26.12.linux-amd64.tar.gz \
+    && echo "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  go.tar.gz" | sha256sum -c - \
+    && tar -C /usr/local -xzf go.tar.gz \
+    && rm go.tar.gz
+ENV PATH=/usr/local/go/bin:$PATH
+ENV GOTOOLCHAIN=local
 
 # Install kubectl
 RUN ["curl", "-LO", "https://storage.googleapis.com/kubernetes-release/release/v1.27.3/bin/linux/amd64/kubectl"]
@@ -26,13 +30,13 @@ RUN go mod download
 
 # Copy the go source
 COPY fw/ /etc/nftables/
-COPY cmd/fw-let/main.go main.go
+COPY cmd/ cmd/
 COPY api/ api/
 COPY internal/controller/ internal/controller/
 COPY pkg/ pkg/
 
 # Build
-RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o manager main.go
+RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -mod=readonly -a -o manager ./cmd
 
 CMD ["./manager"]
 # Use distroless as minimal base image to package the manager binary
