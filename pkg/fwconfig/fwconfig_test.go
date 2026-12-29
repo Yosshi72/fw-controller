@@ -1,11 +1,22 @@
 package fwconfig
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 )
 
 func TestRulesReader(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "demo.rule")
+	rules := `oifname "eth-a" jump ZONE_TRUST;
+oifname "eth-b" jump ZONE_TRUST;
+oifname "eth-c" jump ZONE_TRUST;
+oifname "vsix-bb" jump ZONE_UNTRUST;
+`
+	if err := os.WriteFile(file, []byte(rules), 0600); err != nil {
+		t.Fatal(err)
+	}
 	type args struct {
 		configFile string
 	}
@@ -19,7 +30,7 @@ func TestRulesReader(t *testing.T) {
 	}{
 		{
 			"case1: read fw.rules",
-			args{"demo.rule"},
+			args{file},
 			[]string{"eth-a", "eth-b", "eth-c"},
 			"vsix-bb",
 			nil,
@@ -121,11 +132,11 @@ func Test_RuleUpdate(t *testing.T) {
 		{
 			"case1: read fw.rules",
 			args{
-				"container1", 
-				"demo-template.rule", 
-				"demo.rule", 
+				"container1",
+				filepath.Join("..", "..", "fw", "fw-template.rule"),
+				filepath.Join(t.TempDir(), "demo.rule"),
 				"vsix-bb",
-				[]string{"eth-a","eth-b"},
+				[]string{"eth-a", "eth-b"},
 				[]string{"2001:db8:10:20::/64", "2001:db8:10:30::/64"}},
 			false,
 		},
@@ -134,6 +145,18 @@ func Test_RuleUpdate(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if err := RuleUpdate(tt.args.containername, tt.args.tmpPath, tt.args.filePath, tt.args.newUntrustIf, tt.args.newTrustIf, tt.args.newMgmtAddr); (err != nil) != tt.wantErr {
 				t.Errorf("RuleUpdate() error = %v, wantErr %v", err, tt.wantErr)
+				return
+			}
+			if !tt.wantErr {
+				trust, untrust, addrs, err := RulesReader(tt.args.filePath)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(trust, tt.args.newTrustIf) ||
+					untrust != tt.args.newUntrustIf ||
+					!reflect.DeepEqual(addrs, tt.args.newMgmtAddr) {
+					t.Errorf("unexpected updated rules: trust=%v untrust=%q addresses=%v", trust, untrust, addrs)
+				}
 			}
 		})
 	}

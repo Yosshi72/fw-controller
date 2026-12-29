@@ -8,31 +8,6 @@ rules:
   - samplecontroller.yossy.vsix.wide.ad.jp
   resources:
   - fwlets
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - samplecontroller.yossy.vsix.wide.ad.jp
-  resources:
-  - fwlets/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - samplecontroller.yossy.vsix.wide.ad.jp
-  resources:
-  - fwlets/status
-  verbs:
-  - get
-  - patch
-  - update
-- apiGroups:
-  - samplecontroller.yossy.vsix.wide.ad.jp
-  resources:
   - fwmasters
   verbs:
   - create
@@ -45,12 +20,14 @@ rules:
 - apiGroups:
   - samplecontroller.yossy.vsix.wide.ad.jp
   resources:
+  - fwlets/finalizers
   - fwmasters/finalizers
   verbs:
   - update
 - apiGroups:
   - samplecontroller.yossy.vsix.wide.ad.jp
   resources:
+  - fwlets/status
   - fwmasters/status
   verbs:
   - get
