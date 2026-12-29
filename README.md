@@ -16,6 +16,16 @@ govulncheck -test -scan=package ./...
 govulncheck -test ./...
 ```
 
+The controller uses Kubernetes Go libraries v0.37.4 and controller-runtime v0.25.3.
+The integration tests use Kubernetes 1.37.0 via envtest; run `make test` to exercise them.
+Check your deployment cluster version before rolling out the updated controller.
+
+The final `require` block in `go.mod` intentionally sets security floors for
+transitive modules, including modules not imported by this application.
+A plain `go mod tidy` can remove these floors and select vulnerable versions
+again. Preserve that block until upstream requires the fixed versions, and
+recheck the full `go list -m all` graph when updating dependencies.
+
 You’ll need a Kubernetes cluster to run against. You can use [KIND](https://sigs.k8s.io/kind) to get a local cluster for testing, or run against a remote cluster.
 **Note:** Your controller will automatically use the current context in your kubeconfig file (i.e. whatever cluster `kubectl cluster-info` shows).
 
